@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BookBarter — Peer-to-Peer Book Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar">
+  <div class="nav-brand">📚 BookBarter</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#" onclick="showSection('browse')">Browse</a>
+    <a href="#" onclick="showSection('dashboard')" id="dashLink" style="display:none">Dashboard</a>
+    <a href="#" onclick="showSection('wishlist')"  id="wishLink" style="display:none">Wishlist</a>
+  </div>
+  <div class="nav-auth">
+    <div id="guestBtns">
+      <button class="btn-outline" onclick="showModal('loginModal')">Login</button>
+      <button class="btn-primary" onclick="showModal('registerModal')">Register</button>
+    </div>
+    <div id="userBtns" style="display:none">
+      <span id="welcomeMsg"></span>
+      <button class="btn-outline" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero" id="heroSection">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-tag">Peer-to-Peer</p>
+    <h1>Exchange Books.<br/>Share Knowledge.</h1>
+    <p class="hero-sub">List books you own. Barter for books you want.<br/>No money needed — just books.</p>
+    <div class="hero-stats" id="heroStats">
+      <div class="stat"><span id="sBooks">...</span><small>Books Available</small></div>
+      <div class="stat"><span id="sUsers">...</span><small>Members</small></div>
+      <div class="stat"><span id="sBarters">...</span><small>Successful Barters</small></div>
+    </div>
+    <button class="btn-hero" onclick="showSection('browse')">Start Browsing →</button>
+  </div>
+</section>
+
+<!-- ══════════════ BROWSE ══════════════ -->
+<section class="section" id="browseSection" style="display:none">
+  <div class="section-header">
+    <h2>Available Books</h2>
+    <div class="filters">
+      <input  id="searchInput" class="input-field" placeholder="Search title or author…" oninput="filterBooks()"/>
+      <select id="genreFilter" class="input-field" onchange="filterBooks()">
+        <option value="">All Genres</option>
+        <option>Fiction</option><option>Tech</option><option>Self-Help</option>
+        <option>Fantasy</option><option>Science</option><option>Classic</option>
+        <option>Dystopia</option><option>Other</option>
+      </select>
+      <button class="btn-primary" onclick="showAddBookModal()" id="addBookBtn" style="display:none">+ List a Book</button>
+    </div>
+  </div>
+  <div class="book-grid" id="bookGrid">
+    <div class="loading-msg">Loading books…</div>
+  </div>
+</section>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<section class="section" id="dashboardSection" style="display:none">
+  <h2>My Dashboard</h2>
+  <div class="dash-tabs">
+    <button class="tab active" onclick="switchTab('myBooks')">My Books</button>
+    <button class="tab" onclick="switchTab('incoming')">Incoming Requests</button>
+    <button class="tab" onclick="switchTab('outgoing')">Outgoing Requests</button>
+  </div>
+  <div id="myBooks" class="tab-content">
+    <button class="btn-primary mb" onclick="showAddBookModal()">+ Add Book</button>
+    <div class="book-grid" id="myBookGrid"></div>
+  </div>
+  <div id="incoming" class="tab-content" style="display:none">
+    <div id="incomingList" class="request-list"></div>
+  </div>
+  <div id="outgoing" class="tab-content" style="display:none">
+    <div id="outgoingList" class="request-list"></div>
+  </div>
+</section>
+
+<!-- ══════════════ WISHLIST ══════════════ -->
+<section class="section" id="wishlistSection" style="display:none">
+  <div class="section-header">
+    <h2>My Wishlist</h2>
+    <button class="btn-primary" onclick="showModal('wishModal')">+ Add Book</button>
+  </div>
+  <div id="wishlistGrid" class="wish-list"></div>
+</section>
+
+<!-- ════════════ MODALS ════════════ -->
+<!-- Login -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    <h3>Welcome Back</h3>
+    <input class="input-field" id="loginUser" placeholder="Username"/>
+    <input class="input-field" id="loginPass" placeholder="Password" type="password"/>
+    <div id="loginErr" class="error-msg"></div>
+    <button class="btn-primary full" onclick="login()">Login</button>
+    <p class="switch-link">New here? <a href="#" onclick="switchModal('loginModal','registerModal')">Register</a></p>
+  </div>
+</div>
+
+<!-- Register -->
+<div class="modal" id="registerModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
+    <h3>Create Account</h3>
+    <input class="input-field" id="regName"     placeholder="Full Name"/>
+    <input class="input-field" id="regUser"     placeholder="Username"/>
+    <input class="input-field" id="regEmail"    placeholder="Email" type="email"/>
+    <input class="input-field" id="regPhone"    placeholder="Phone (optional)"/>
+    <input class="input-field" id="regLocation" placeholder="City"/>
+    <input class="input-field" id="regPass"     placeholder="Password" type="password"/>
+    <div id="regErr" class="error-msg"></div>
+    <button class="btn-primary full" onclick="register()">Register</button>
+    <p class="switch-link">Already have account? <a href="#" onclick="switchModal('registerModal','loginModal')">Login</a></p>
+  </div>
+</div>
+
+<!-- Add Book -->
+<div class="modal" id="addBookModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('addBookModal')">✕</button>
+    <h3>List a Book</h3>
+    <input class="input-field" id="bTitle"  placeholder="Book Title *"/>
+    <input class="input-field" id="bAuthor" placeholder="Author *"/>
+    <select class="input-field" id="bGenre">
+      <option value="">Select Genre</option>
+      <option>Fiction</option><option>Tech</option><option>Self-Help</option>
+      <option>Fantasy</option><option>Science</option><option>Classic</option>
+      <option>Dystopia</option><option>Other</option>
+    </select>
+    <select class="input-field" id="bCondition">
+      <option>New</option><option selected>Good</option>
+      <option>Fair</option><option>Poor</option>
+    </select>
+    <textarea class="input-field" id="bDesc" placeholder="Short description…" rows="3"></textarea>
+    <div id="bookErr" class="error-msg"></div>
+    <button class="btn-primary full" onclick="addBook()">List Book</button>
+  </div>
+</div>
+
+<!-- Barter Request -->
+<div class="modal" id="barterModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('barterModal')">✕</button>
+    <h3>Send Barter Request</h3>
+    <p id="barterTarget" class="barter-target"></p>
+    <label class="label">Offer one of your books:</label>
+    <select class="input-field" id="offerSelect"></select>
+    <textarea class="input-field" id="barterMsg" placeholder="Optional message to owner…" rows="3"></textarea>
+    <div id="barterErr" class="error-msg"></div>
+    <button class="btn-primary full" onclick="sendBarter()">Send Request</button>
+  </div>
+</div>
+
+<!-- Wishlist Add -->
+<div class="modal" id="wishModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('wishModal')">✕</button>
+    <h3>Add to Wishlist</h3>
+    <input class="input-field" id="wTitle"  placeholder="Book Title *"/>
+    <input class="input-field" id="wAuthor" placeholder="Author"/>
+    <select class="input-field" id="wGenre">
+      <option value="">Genre</option>
+      <option>Fiction</option><option>Tech</option><option>Self-Help</option>
+      <option>Fantasy</option><option>Science</option><option>Classic</option>
+      <option>Dystopia</option><option>Other</option>
+    </select>
+    <button class="btn-primary full" onclick="addWish()">Add</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
